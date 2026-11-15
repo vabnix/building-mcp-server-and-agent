@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "profiles": {
+      "command": "node",
+      "args": ["mcp-server/dist/stdio.js"],
+      "env": { "PROFILE_API_URL": "http://localhost:4000" }
+    }
+  }
+}

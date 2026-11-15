@@ -1,0 +1,33 @@
+# Dependencies & build output
+node_modules/
+dist/
+.next/
+out/
+*.tsbuildinfo
+
+# Secrets / local config (each package keeps a committed .env.example)
+.env
+.env.*
+!.env.example
+
+# Local SQLite data (contains real profile data)
+api/data/
+*.db
+*.db-wal
+*.db-shm
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Claude Code: per-machine permissions
+.claude/settings.local.json
+
+# graphify: commit graph.json, GRAPH_REPORT.md, graph.html, labels and manifest; ignore local state
+graphify-out/cache/
+graphify-out/2*/
+graphify-out/cost.json
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/.graphify_labels.pending.json
