@@ -1,68 +1,59 @@
 # profile-mcp-server
 
-MCP server that exposes the Profile Management API (`../api`) as tools for AI clients. It calls the REST API over HTTP and never touches the database directly, so the API's validation and rules apply to AI clients too.
+MCP server for the profile API. It calls `../api` over HTTP rather than touching the database, so all the API's validation still applies.
 
 ## Tools
 
-| Tool | API call | Annotations |
-|---|---|---|
-| `search_profiles` | `GET /api/profiles?search=&limit=&offset=` | read-only |
-| `get_profile` | `GET /api/profiles/{id}` | read-only |
-| `create_profile` | `POST /api/profiles` | |
-| `update_profile` | `PATCH /api/profiles/{id}` (only passed fields change; `null` clears) | idempotent |
-| `delete_profile` | `DELETE /api/profiles/{id}` | **destructive**, so clients ask before running it |
+| Tool | What it does |
+|---|---|
+| `search_profiles` | list / search, paginated (read-only) |
+| `get_profile` | fetch one by id (read-only) |
+| `create_profile` | create a profile |
+| `update_profile` | change only the fields you pass, `null` clears one |
+| `delete_profile` | delete. Marked destructive, so clients should ask first |
 
-Resource: `profile://{id}` returns one profile as JSON (also listable).
+There's also a `profile://{id}` resource that returns a profile as JSON.
 
-API failures (404, 409 duplicate email, API unreachable) come back as tool errors (`isError: true`) with a readable message, so the model can correct itself. Bad arguments are rejected by the zod schemas before any API call.
+When the API returns an error (404, duplicate email, API down), the tool returns it as an error result with the message instead of throwing. That way the model can read what went wrong and try again. Bad arguments get rejected by the zod schemas before anything is sent to the API.
 
-## Run
+## Running
 
-The Profile API must be running first (`cd ../api && npm run dev`).
+Start the API first.
 
 ```bash
 npm install
 npm run build
 
-# stdio: the client spawns the process
-npm run start:stdio
-
-# Streamable HTTP (stateless) on http://127.0.0.1:4200/mcp
-npm run start:http        # or: npm run dev:http (watch mode)
+npm run start:stdio     # for clients that launch the process themselves
+npm run start:http      # http://127.0.0.1:4200/mcp
+npm run dev:http        # same, with reload
 ```
 
-Config (`.env` or environment):
+`.env` options: `PROFILE_API_URL` (default `http://localhost:4000`), `MCP_HTTP_PORT` (4200) and `MCP_HTTP_HOST` (127.0.0.1).
 
-| Var | Default |
-|---|---|
-| `PROFILE_API_URL` | `http://localhost:4000` |
-| `MCP_HTTP_PORT` | `4200` |
-| `MCP_HTTP_HOST` | `127.0.0.1` (localhost enables DNS-rebinding protection) |
+I picked 4200 because macOS uses port 5000 for AirPlay.
 
-## Connect a client
+## Connecting clients
 
-**Claude Code:** the repo root has a `.mcp.json` that registers this server (stdio) as `profiles`. Run `npm run build` here, then start `claude` from the repo root and approve the server. To use HTTP instead:
+Claude Code: the repo root has a `.mcp.json`, so starting `claude` from the root picks it up. To use the HTTP version instead:
+
 ```bash
 claude mcp add --transport http profiles-http http://127.0.0.1:4200/mcp
 ```
 
-**Claude Desktop:** add to `claude_desktop_config.json`:
+Claude Desktop, in `claude_desktop_config.json`:
+
 ```json
-{ "mcpServers": { "profiles": { "command": "node", "args": ["/absolute/path/to/mcp-server/dist/stdio.js"] } } }
+{ "mcpServers": { "profiles": { "command": "node", "args": ["/full/path/to/mcp-server/dist/stdio.js"] } } }
 ```
 
-**MCP Inspector (manual testing UI):** `npm run inspector`
+To click through the tools by hand: `npm run inspector`.
 
-## Test
+## Testing
 
 ```bash
-npm run smoke:stdio    # or: npm run smoke:http (HTTP server must be running)
+npm run smoke:stdio
+npm run smoke:http      # needs start:http running
 ```
-Runs every tool and the resource through a real MCP client. It creates one `smoke-<timestamp>@example.com` profile in whatever API `PROFILE_API_URL` points to, then deletes it.
 
-## Files
-
-- `src/server.ts`: tool and resource definitions (shared by both transports)
-- `src/apiClient.ts`: typed REST client for the Profile API
-- `src/stdio.ts` / `src/http.ts`: transport entrypoints
-- `scripts/smoke-test.ts`: end-to-end MCP client test
+Both go through every tool and the resource. They create one `smoke-<timestamp>@example.com` profile and delete it at the end.

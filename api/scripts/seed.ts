@@ -1,8 +1,7 @@
-// Seeds dummy profiles through the REST API (so normal validation applies).
-// Idempotent: profiles whose email already exists (409) are skipped.
-// Usage: npm run seed            (API at http://localhost:4000)
-//        API_URL=http://host:port npm run seed
-//        npm run seed -- --clean  (first deletes every profile with an @example.com email)
+// Adds fake profiles through the API. Safe to re-run, existing emails are skipped.
+//   npm run seed
+//   npm run seed -- --clean     removes all @example.com profiles first
+//   API_URL=http://host:port npm run seed
 
 const API = `${(process.env.API_URL ?? "http://localhost:4000").replace(/\/$/, "")}/api/profiles`;
 

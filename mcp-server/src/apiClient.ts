@@ -1,4 +1,4 @@
-// Thin typed client for the Profile REST API (../api). The MCP server never touches the DB directly.
+// talks to ../api over http, no direct db access from here
 
 export interface Profile {
   id: string;

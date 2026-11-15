@@ -1,7 +1,6 @@
-// End-to-end smoke test: connects as an MCP client and exercises every tool + the resource.
-// Usage: npx tsx scripts/smoke-test.ts stdio
-//        npx tsx scripts/smoke-test.ts http [http://127.0.0.1:4200/mcp]
-// Requires the Profile API to be running. Creates and then deletes a test profile.
+// Calls every tool over MCP. Needs the api running. Creates and deletes a test profile.
+//   npx tsx scripts/smoke-test.ts stdio
+//   npx tsx scripts/smoke-test.ts http [url]
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";

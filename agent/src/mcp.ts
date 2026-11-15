@@ -1,4 +1,3 @@
-// MCP client side of the agent: discovers the MCP server's tools and executes calls against it.
 import type Anthropic from "@anthropic-ai/sdk";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -15,7 +14,6 @@ export class McpToolbox {
 
   constructor(private url: string) {}
 
-  /** (Re)connects and refreshes the tool list. The server is stateless, so reconnecting is cheap. */
   async connect(): Promise<void> {
     await this.client?.close().catch(() => {});
     const client = new Client({ name: "profile-agent", version: "1.0.0" });
@@ -24,7 +22,6 @@ export class McpToolbox {
     this.client = client;
   }
 
-  /** Tool definitions in Claude API format. Order follows the server, so it is stable (good for prompt caching). */
   get anthropicTools(): Anthropic.Beta.BetaTool[] {
     return this.mcpTools.map((t) => {
       const { $schema: _ignored, ...schema } = t.inputSchema as Record<string, unknown>;
@@ -32,8 +29,7 @@ export class McpToolbox {
         name: t.name,
         description: t.description ?? t.title ?? t.name,
         input_schema: schema as Anthropic.Beta.BetaTool.InputSchema,
-        // Stream tool inputs as they are generated. The API no longer validates them,
-        // but the MCP server validates every call against its zod schema.
+        // fine without API-side validation, the mcp server checks inputs with zod
         eager_input_streaming: true,
       };
     });
@@ -43,12 +39,10 @@ export class McpToolbox {
     return this.mcpTools.map((t) => t.name);
   }
 
-  /** Tools the server marks destructive need human approval before they run. */
   isDestructive(name: string): boolean {
     return this.mcpTools.find((t) => t.name === name)?.annotations?.destructiveHint === true;
   }
 
-  /** Tools that may change data (used to tell the UI to refresh). */
   isMutating(name: string): boolean {
     return this.mcpTools.find((t) => t.name === name)?.annotations?.readOnlyHint !== true;
   }
@@ -59,7 +53,7 @@ export class McpToolbox {
     try {
       return this.toOutcome(await this.invoke(name, input));
     } catch {
-      // Connection may have dropped (e.g. MCP server restarted): reconnect once and retry.
+      // mcp server might have restarted - reconnect and try once more
       try {
         await this.connect();
         return this.toOutcome(await this.invoke(name, input));

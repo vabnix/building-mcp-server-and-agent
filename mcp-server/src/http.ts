@@ -1,5 +1,4 @@
-// Streamable HTTP transport, stateless mode: each POST /mcp gets a fresh server + transport.
-// No session state to manage, so it scales horizontally and survives restarts.
+// stateless - new server + transport per request, no sessions to track
 import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { Request, Response } from "express";
@@ -8,7 +7,7 @@ import { config } from "./config.js";
 import { createServer } from "./server.js";
 
 const api = new ProfileApiClient(config.apiUrl);
-// Binding to localhost enables the SDK's DNS-rebinding protection automatically.
+// binding to localhost turns on the SDK's dns rebinding protection
 const app = createMcpExpressApp({ host: config.httpHost });
 
 app.post("/mcp", async (req: Request, res: Response) => {
@@ -29,7 +28,6 @@ app.post("/mcp", async (req: Request, res: Response) => {
   }
 });
 
-// Stateless mode has no server-initiated streams or sessions to delete.
 const methodNotAllowed = (_req: Request, res: Response) => {
   res.status(405).json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed" }, id: null });
 };

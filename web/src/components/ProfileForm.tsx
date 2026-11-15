@@ -24,7 +24,7 @@ const toForm = (p?: Profile | null): Record<keyof ProfileInput, string> => ({
   avatarUrl: p?.avatarUrl ?? "",
 });
 
-/** Trims values and turns empty optional fields into null, which the API treats as "cleared". */
+// empty optional fields become null so the api clears them
 const toInput = (f: Record<keyof ProfileInput, string>): ProfileInput => {
   const opt = (v: string) => (v.trim() === "" ? null : v.trim());
   return {

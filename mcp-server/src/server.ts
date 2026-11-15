@@ -7,7 +7,7 @@ const json = (data: unknown): CallToolResult => ({
   content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
 });
 
-/** API failures go back to the model as tool errors (not protocol errors) so it can read them and self-correct. */
+// send api errors back as tool errors so the model can see them and fix its call
 const toolError = (e: unknown): CallToolResult => {
   const msg =
     e instanceof ApiError
@@ -28,7 +28,7 @@ const run = async (fn: () => Promise<unknown>): Promise<CallToolResult> => {
 
 const summary = (p: Profile) => `${p.firstName} ${p.lastName} <${p.email}>`;
 
-// Field schemas shared by create/update. Optional text fields accept null to clear them.
+// shared by create + update. null clears an optional field
 const optionalText = (max: number, desc: string) => z.string().max(max).nullable().optional().describe(desc);
 const profileFields = {
   firstName: z.string().min(1).max(100).describe("Given name"),
@@ -139,7 +139,6 @@ export function createServer(api: ProfileApiClient): McpServer {
     }
   );
 
-  // Resources: each profile is readable as profile://{id}, and listable by clients that browse resources.
   server.registerResource(
     "profile",
     new ResourceTemplate("profile://{id}", {

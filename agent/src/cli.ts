@@ -1,4 +1,4 @@
-// Terminal chat with the agent: `npm run chat`. Handy for testing without the web UI.
+// npm run chat - talk to the agent from the terminal
 import { createInterface } from "node:readline/promises";
 import { Agent, type AgentEvent } from "./agent.js";
 import { config } from "./config.js";

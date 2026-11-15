@@ -70,7 +70,7 @@ export function ProfileManager() {
     };
   }, [query, offset, requestKey]);
 
-  /** Called when the assistant changed data: refresh the list and the profile being viewed. */
+  // agent changed something - reload the list and the open profile
   function handleAgentChange() {
     reload();
     if (panel?.mode === "view") {
@@ -146,7 +146,7 @@ export function ProfileManager() {
         </div>
       </header>
 
-      {/* Assistant drawer. Kept mounted while closed so the conversation survives toggling. */}
+      {/* stays mounted when closed so the chat isn't lost */}
       <div
         className={`fixed inset-y-0 right-0 z-20 w-full max-w-md border-l border-zinc-200 bg-white shadow-xl transition-transform dark:border-zinc-800 dark:bg-zinc-950 ${
           chatOpen ? "translate-x-0" : "pointer-events-none translate-x-full"
@@ -215,7 +215,7 @@ export function ProfileManager() {
           )}
         </section>
 
-        {/* Detail / form panel */}
+        {/* details / form */}
         <aside className="h-fit rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
           {!panel && <p className="py-12 text-center text-sm text-zinc-500">Select a profile to see details.</p>}
 

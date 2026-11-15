@@ -55,7 +55,6 @@ export function ChatPanel({ onDataChanged, onClose }: { onDataChanged: () => voi
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [items]);
 
-  /** Applies one streamed event to the transcript. */
   function handle(e: AgentEvent) {
     switch (e.type) {
       case "conversation":
@@ -100,7 +99,7 @@ export function ChatPanel({ onDataChanged, onClose }: { onDataChanged: () => voi
         setItems((prev) => [...prev, { kind: "notice", tone: "error", text: e.message }]);
         break;
       case "done":
-        // Drop an empty assistant bubble (e.g. thinking-only before an error).
+        // remove empty bubble if nothing got written
         setItems((prev) => prev.filter((it) => !(it.kind === "assistant" && it.text === "")));
         break;
     }
@@ -111,7 +110,7 @@ export function ChatPanel({ onDataChanged, onClose }: { onDataChanged: () => voi
     if (!message || busy) return;
     setInput("");
     setBusy(true);
-    // Typing while an approval is pending counts as declining it (the agent does the same).
+    // sending a message while an approval is open = decline (same as the agent)
     setItems((prev) => [...prev.map((it) => (it.kind === "approval" && !it.decided ? { ...it, decided: true } : it)), { kind: "user", text: message }]);
     await agentApi.send(message, conversationId, handle);
     setBusy(false);

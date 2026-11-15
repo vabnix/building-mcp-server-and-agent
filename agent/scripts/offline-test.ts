@@ -1,6 +1,5 @@
-// Offline test of the agent loop: Claude is replaced by a scripted fake, while the MCP server
-// and Profile API are real. Verifies the tool loop, approval pause/approve/decline and refusal rollback.
-// Needs: API on :4000 and MCP HTTP server on :4200. Creates and deletes one test profile.
+// Tests the agent loop with a fake Claude client against the real MCP server and API.
+// Start the api (4000) and mcp-server http (4200) first. Creates and deletes one test profile.
 import type Anthropic from "@anthropic-ai/sdk";
 import { Agent, type AgentEvent } from "../src/agent.js";
 import { McpToolbox } from "../src/mcp.js";
@@ -57,7 +56,7 @@ const conv = agent.getOrCreate();
 let events: AgentEvent[] = [];
 const emit = (e: AgentEvent) => events.push(e);
 
-// Turn 1: search -> delete (pauses for approval)
+// search, then delete - should stop and wait for approval
 let foundId = "";
 script = [
   () => ({ content: [toolUse("t1", "search_profiles", { query: email })], stop_reason: "tool_use" }),
@@ -71,10 +70,9 @@ check("search ran through MCP and found the profile", foundId === created.id);
 check("delete paused for approval", events.some((e) => e.type === "approval_required") && conv.pending !== null);
 check("profile still exists before approval", (await fetch(`${API}/${created.id}`)).status === 200);
 
-// Decline first via a new message: the pending call gets a 'declined' tool_result
+// typing a new message instead of approving counts as a decline
 script = [
   (req) => {
-    // Last message is one user turn: [tool_result(declined), text]
     const last = req.messages[req.messages.length - 1];
     const r = (last.content as Anthropic.Beta.BetaToolResultBlockParam[])[0];
     return { content: [text(r.is_error && String(r.content).includes("did not approve") ? "OK, not deleted." : "WRONG")], stop_reason: "end_turn" };
@@ -85,7 +83,7 @@ await agent.send(conv, "actually, never mind", emit);
 check("typing instead of approving declines the delete", events.some((e) => e.type === "text" && e.delta === "OK, not deleted."));
 check("profile survived the decline", (await fetch(`${API}/${created.id}`)).status === 200);
 
-// Turn 3: delete again, then approve
+// try again and approve this time
 script = [
   () => ({ content: [toolUse("t3", "delete_profile", { id: created.id })], stop_reason: "tool_use" }),
   (req) => ({ content: [text(lastToolResult(req).is_error ? "failed" : "Deleted.")], stop_reason: "end_turn" }),
@@ -97,7 +95,7 @@ check("approved delete executed", (await fetch(`${API}/${created.id}`)).status =
 check("data_changed emitted after delete", events.some((e) => e.type === "data_changed"));
 check("final reply streamed", events.some((e) => e.type === "text" && e.delta === "Deleted."));
 
-// Refusal rolls back the turn
+// a refusal should leave history as it was
 const before = conv.messages.length;
 script = [() => ({ content: [], stop_reason: "refusal" })];
 events = [];
@@ -105,7 +103,7 @@ await agent.send(conv, "something that gets declined", emit);
 check("refusal reported", events.some((e) => e.type === "refusal"));
 check("refusal rolled history back", conv.messages.length === before, `${before} -> ${conv.messages.length}`);
 
-// History stays well-formed: every tool_use is answered by a tool_result in the next message
+// every tool_use needs a tool_result in the next message
 let wellFormed = true;
 conv.messages.forEach((m, i) => {
   if (m.role !== "assistant" || typeof m.content === "string") return;

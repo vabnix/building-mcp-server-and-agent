@@ -1,9 +1,7 @@
 {
-  "0": "API Server & Database",
   "1": "MCP Architecture (Docs)",
   "2": "Web Package & Lint",
   "3": "MCP API Client",
-  "4": "API Dependencies",
   "5": "Web Profile UI",
   "6": "MCP Package & Scripts",
   "7": "Web TS Config",
@@ -12,6 +10,5 @@
   "11": "Next.js App Shell",
   "12": "MCP Smoke Test",
   "13": "Claude Code MCP Registration",
-  "10": "Web Dev Dependencies",
   "14": "Seed Script"
 }

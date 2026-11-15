@@ -47,7 +47,7 @@ const toProfile = (r: Row): Profile => ({
   updatedAt: r.updated_at,
 });
 
-// Maps camelCase API fields to snake_case columns. Only these keys may be written.
+// api field -> column name. update() only writes keys listed here
 const COLUMNS: Record<keyof ProfileInput, string> = {
   firstName: "first_name",
   lastName: "last_name",

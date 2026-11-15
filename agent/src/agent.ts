@@ -1,11 +1,8 @@
-// The agent loop: Claude decides which MCP tools to call; we run them and feed results back
-// until Claude finishes. Destructive tools pause the loop until a human approves or declines.
 import Anthropic from "@anthropic-ai/sdk";
 import { randomUUID } from "node:crypto";
 import { config } from "./config.js";
 import type { McpToolbox } from "./mcp.js";
 
-/** Events streamed to the UI / CLI while a turn runs. */
 export type AgentEvent =
   | { type: "conversation"; id: string }
   | { type: "text"; delta: string }
@@ -21,7 +18,7 @@ export type AgentEvent =
 
 export type Emit = (e: AgentEvent) => void;
 
-// Frozen system prompt: no timestamps or per-request data, so it caches with the tools.
+// keep this static (no dates etc.) so it stays cached with the tools
 const SYSTEM = `You are a profile management assistant. You manage user profiles through the provided tools, which call a Profile Management API.
 
 How to work:
@@ -34,7 +31,6 @@ How to work:
 Reply in plain text without Markdown (no **bold**, headings or tables). Keep answers short; use simple "- " lists when listing several profiles, with name, job title and location.`;
 
 interface PendingApproval {
-  /** tool_use blocks from the last assistant message that still need a tool_result. */
   calls: Anthropic.Beta.BetaToolUseBlock[];
 }
 
@@ -49,7 +45,7 @@ export class Conversation {
 export class Agent {
   private conversations = new Map<string, Conversation>();
 
-  /** `client` is injectable so the loop can be tested without calling the real API. */
+  // client is a param so tests can pass in a fake
   constructor(
     private tools: McpToolbox,
     private client: Pick<Anthropic, "beta"> = new Anthropic()
@@ -60,7 +56,7 @@ export class Agent {
     if (existing) return existing;
     const conv = new Conversation();
     this.conversations.set(conv.id, conv);
-    // Keep memory bounded: drop the least recently used conversations.
+    // don't keep conversations around forever
     if (this.conversations.size > 200) {
       const oldest = [...this.conversations.values()].sort((a, b) => a.lastUsed - b.lastUsed)[0];
       this.conversations.delete(oldest.id);
@@ -72,18 +68,17 @@ export class Agent {
     return this.conversations.get(id);
   }
 
-  /** Handles a new user message. */
   async send(conv: Conversation, text: string, emit: Emit) {
     if (conv.pending) {
-      // The user typed instead of answering the approval prompt: treat it as a decline.
+      // user typed something instead of approving, treat it as a no
       this.resolvePending(conv, false);
     }
-    // Snapshot BEFORE adding the user's text, so a refusal/failure removes it again.
+    // take the snapshot before adding the message so a failed turn removes it too
     const snapshot = conv.messages.slice();
     const last = conv.messages[conv.messages.length - 1];
     if (last?.role === "user" && Array.isArray(last.content)) {
-      // Last message is tool results (e.g. a declined approval): add the text to it
-      // rather than sending two user messages in a row. Replace, don't mutate, so the snapshot stays intact.
+      // last message is tool results, so add the text there instead of sending two user
+      // messages in a row. copy instead of mutating, the snapshot still points at it
       conv.messages[conv.messages.length - 1] = { role: "user", content: [...last.content, { type: "text", text }] };
     } else {
       conv.messages.push({ role: "user", content: text });
@@ -91,20 +86,19 @@ export class Agent {
     await this.runTurn(conv, emit, snapshot);
   }
 
-  /** Continues a turn that was paused for approval of destructive tool calls. */
   async approve(conv: Conversation, approved: boolean, emit: Emit) {
     if (!conv.pending) throw new Error("Nothing is waiting for approval in this conversation");
     const calls = conv.pending.calls;
     conv.pending = null;
     const results = await this.executeCalls(calls, approved, emit);
     conv.messages.push({ role: "user", content: results });
-    // The tool results must stay (every tool_use needs one), so the rollback point is after them.
+    // tool results have to stay in history, so roll back to after them
     await this.runTurn(conv, emit, conv.messages.slice());
   }
 
   private resolvePending(conv: Conversation, approved: boolean) {
     if (!conv.pending) return;
-    // Every tool_use needs a tool_result, so record the decline without running anything.
+    // still need a tool_result for every tool_use, even though nothing ran
     const results: Anthropic.Beta.BetaToolResultBlockParam[] = conv.pending.calls.map((c) => ({
       type: "tool_result",
       tool_use_id: c.id,
@@ -115,7 +109,6 @@ export class Agent {
     conv.pending = null;
   }
 
-  /** `snapshot` is the history to restore if the turn is refused or fails, keeping the conversation usable. */
   private async runTurn(conv: Conversation, emit: Emit, snapshot: Anthropic.Beta.BetaMessageParam[]) {
     conv.lastUsed = Date.now();
     const rollback = () => {
@@ -134,7 +127,7 @@ export class Agent {
         thinking: { type: "adaptive", display: "summarized" },
         output_config: { effort: config.effort },
         cache_control: { type: "ephemeral" },
-        // If a safety classifier declines, re-run on Anthropic's recommended fallback model server-side.
+        // if the model refuses, the API retries on a fallback model
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
       });
@@ -146,8 +139,7 @@ export class Agent {
         message = await stream.finalMessage();
         jsonRetries = 0;
       } catch (err) {
-        // With eager input streaming, an unparseable tool input rejects here; re-issue the turn.
-        // Real API errors (auth, rate limit, ...) are not retried.
+        // eager input streaming can give us broken tool JSON - retry that, but not real API errors
         if (err instanceof Anthropic.APIError || jsonRetries++ >= 2) {
           rollback();
           emit({ type: "error", message: describeError(err) });
@@ -161,7 +153,7 @@ export class Agent {
       }
 
       if (message.stop_reason === "refusal") {
-        rollback(); // drop the declined turn so the conversation stays usable
+        rollback();
         emit({
           type: "refusal",
           category: message.stop_details?.category ?? null,
@@ -171,7 +163,6 @@ export class Agent {
       }
 
       const content = echoableContent(message.content);
-      // Only tool calls after the last fallback boundary come from the model that finished the turn.
       const toolUses = content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
 
       if (message.stop_reason === "pause_turn") {
@@ -184,7 +175,7 @@ export class Agent {
         return;
       }
       if (message.stop_reason === "max_tokens") {
-        // A tool input cut off by max_tokens can still parse as a partial object; never run it.
+        // tool input got cut off, don't run it
         rollback();
         emit({ type: "error", message: "The response was cut off (max_tokens) in the middle of a tool call. Please try again." });
         return;
@@ -209,7 +200,6 @@ export class Agent {
     emit({ type: "done", stopReason: "max_iterations" });
   }
 
-  /** Runs tool calls in parallel; destructive ones only if approved. All results go back in one message. */
   private async executeCalls(calls: Anthropic.Beta.BetaToolUseBlock[], approved: boolean, emit: Emit) {
     let changed = false;
     const results = await Promise.all(
@@ -230,10 +220,7 @@ export class Agent {
   }
 }
 
-/**
- * Content to append to history. After a mid-output fallback, thinking and tool_use blocks
- * that came before the last `fallback` block must not be echoed; the fallback block itself stays in place.
- */
+// after a fallback mid-response, thinking/tool_use blocks from before the fallback block can't be sent back
 function echoableContent(content: Anthropic.Beta.BetaContentBlock[]): Anthropic.Beta.BetaContentBlock[] {
   const boundary = content.map((b) => b.type).lastIndexOf("fallback");
   if (boundary <= 0) return content;

@@ -1,6 +1,6 @@
 export const AGENT_URL = (process.env.NEXT_PUBLIC_AGENT_URL ?? "http://localhost:4100").replace(/\/$/, "");
 
-/** Mirrors AgentEvent in agent/src/agent.ts. */
+// keep in sync with agent/src/agent.ts
 export type AgentEvent =
   | { type: "conversation"; id: string }
   | { type: "text"; delta: string }
@@ -14,7 +14,6 @@ export type AgentEvent =
   | { type: "error"; message: string }
   | { type: "done"; stopReason: string };
 
-/** POSTs to the agent and calls onEvent for each Server-Sent Event in the streamed response. */
 async function streamEvents(path: string, body: unknown, onEvent: (e: AgentEvent) => void) {
   let res: Response;
   try {

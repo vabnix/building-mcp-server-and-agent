@@ -1,7 +1,6 @@
-// HTTP front door for the web app. Each call streams AgentEvents back as Server-Sent Events.
-//   POST /api/chat                      { conversationId?, message }   -> SSE
-//   POST /api/chat/:id/approval         { approved: boolean }          -> SSE (continues the paused turn)
-//   GET  /health
+// POST /api/chat               { conversationId?, message }
+// POST /api/chat/:id/approval  { approved }
+// both stream events back as SSE
 import express, { type Request, type Response } from "express";
 import { Agent, type AgentEvent, type Conversation } from "./agent.js";
 import { config } from "./config.js";
@@ -30,7 +29,6 @@ app.use((req, res, next) => {
   next();
 });
 
-/** Opens an SSE response, runs `work`, and guarantees the stream ends with a `done`. */
 async function stream(res: Response, conv: Conversation, work: (emit: (e: AgentEvent) => void) => Promise<void>) {
   if (conv.busy) {
     res.status(409).json({ error: "This conversation is still processing the previous message" });
@@ -41,7 +39,7 @@ async function stream(res: Response, conv: Conversation, work: (emit: (e: AgentE
   let done = false;
   const emit = (e: AgentEvent) => {
     if (e.type === "done") done = true;
-    // If the browser went away, keep running so the conversation history stays consistent.
+    // keep going if the browser disconnects, otherwise history ends up half done
     if (!res.writableEnded) res.write(`data: ${JSON.stringify(e)}\n\n`);
   };
   emit({ type: "conversation", id: conv.id });

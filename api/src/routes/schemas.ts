@@ -1,4 +1,4 @@
-// JSON Schemas used both for request/response validation and for the generated OpenAPI (Swagger) docs.
+// used for validation and for the swagger docs
 
 const nullableString = (maxLength: number, extra: Record<string, unknown> = {}) => ({
   type: ["string", "null"],
