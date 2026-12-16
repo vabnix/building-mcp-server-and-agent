@@ -130,6 +130,28 @@ Throughput went from 98 to 223 calls per second, and the p95 dropped from 678 ms
 
 It's also nowhere near 4,212. The count still reads every row, because `LIKE '%maya%'` can't use a normal index. The next things to try are a proper full-text index, or not counting every match on every search. Does an agent really need to know there are exactly 6,214 results?
 
+## What this test can't tell you
+
+After all this, a friend asked me a fair question: is this real load testing, or does it just look like it?
+
+Both. The traffic is real. My script uses the official MCP SDK client, so every call goes through the same `initialize` handshake and the same JSON-RPC `tools/call` that Claude Desktop or my agent would send. My server can't tell the difference. So what I learned about the server holds up: which process was busy, why the cheap lookup got slow, what the index fixed.
+
+What isn't real is everything around the calls. Here's where it falls short of production.
+
+**The load generator is too polite.** Each simulated client waits for an answer before it sends the next call. When the server slows down, the clients slow down with it, so the queue never grows the way it would with real users, who keep arriving no matter what. My p95 and p99 numbers under heavy load are probably better than the truth. The SDK client also isn't built to generate load. It validates and parses every message, and it ran on the same laptop as the servers, competing with them for CPU.
+
+**My clients don't think.** A real agent spends seconds waiting for the model between tool calls. My clients send the next call the moment the last one returns. So 200 clients in my test is not 200 users. It's a lot more than that, and it's also a much smoother load than real people produce. Real traffic comes in bursts, searches for the same popular things, and returns bigger results than my fake profiles.
+
+**My server is the easy kind.** It's stateless: a fresh MCP server for every request, no sessions. That skips a lot of what the protocol can do: sessions, streamed responses, notifications, progress updates. A stateful server running behind a load balancer has to send every request in a session to the same instance, and that's a common place for things to break. I didn't test any of it. stdio servers can't really be load tested at all, but they only ever have one client, so that's fine.
+
+**There's no production around it.** No TLS, no auth token check on every call, no proxy or rate limiter, no second instance, no network between the MCP server and the API. The database was a SQLite file on the same disk. Each of those adds latency and its own ways to fail.
+
+**The runs were short.** Each level ran once for 10 seconds. A memory leak, or a slow climb in garbage collection, wouldn't show up in 10 seconds. That bothers me a bit, given that my server builds a new object for every request.
+
+**The Inspector button is a convenience feature.** It's great for a quick look. But in the web UI every call also goes through the browser and the Inspector's own backend. It can't chain calls, like creating a profile and then deleting it. And it has no ramp-up schedules and no way to run from several machines.
+
+So I trust these numbers for comparing one run with another: before and after the index, 1,000 rows against 50,000, MCP against the plain API. I don't trust them to tell me how many users a production server can handle. For that I'd use a real load testing tool like k6 or Locust and run it from separate machines against a staging copy with auth and TLS turned on. I'd have it send JSON-RPC directly and count `isError` results, and have new users arrive at a fixed rate whether or not the server keeps up, with think time between calls. Then I'd let it run for an hour.
+
 ## What I'd tell you to try
 
 1. **Test with the amount of data you expect to have.** My 1,000-row test said everything was fine.
@@ -137,8 +159,6 @@ It's also nowhere near 4,212. The count still reads every row, because `LIKE '%m
 3. **Watch CPU per process.** It took one glance to clear my main suspect.
 4. **Count `isError` separately** from HTTP failures.
 5. **Leave the model out** until the tools hold up on their own.
-
-A note on the numbers: everything ran on one laptop, including the load generator, with a single 10-second run per level. Use them to compare one run with another, not as a promise of what a production server will do.
 
 The code is on GitHub: [building-mcp-server-and-agent](https://github.com/vabnix/building-mcp-server-and-agent). If you have an MCP server of your own, open the Inspector, pick your slowest tool, and click **Load test**. It takes ten seconds.
 
