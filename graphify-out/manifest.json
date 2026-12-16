@@ -48,10 +48,10 @@
     "semantic_hash": "166144269784fc5633ec6a99848f2ff9"
   },
   "mcp-server/package.json": {
-    "mtime": 1794716882.6410844,
-    "seen": 1794717251.903466,
-    "ast_hash": "9e35bce3254094ba9d3e0604dbb485d0",
-    "semantic_hash": "9e35bce3254094ba9d3e0604dbb485d0"
+    "mtime": 1797126741.0020726,
+    "seen": 1797127767.586486,
+    "ast_hash": "aec3574b0ef889f9749e8bbe63b49413",
+    "semantic_hash": ""
   },
   "mcp-server/scripts/smoke-test.ts": {
     "mtime": 1794719586.856221,
@@ -267,6 +267,78 @@
     "mtime": 1794719619.2016897,
     "seen": 1794719650.419067,
     "ast_hash": "e4b5b010f66156c8ce6b180cd9358e57",
+    "semantic_hash": ""
+  },
+  "mcp-server/scripts/load-test.ts": {
+    "mtime": 1797126741.0019453,
+    "seen": 1797127767.586487,
+    "ast_hash": "cfc8e066fc479dda20322cdf454b053d",
+    "semantic_hash": ""
+  },
+  "article/article.md": {
+    "mtime": 1797127736.0422196,
+    "seen": 1797127767.5865002,
+    "ast_hash": "ac302eafab67ecaaef5ea8d91b92d367",
+    "semantic_hash": ""
+  },
+  "web/AGENTS.md": {
+    "mtime": 1797126204.5757515,
+    "seen": 1797127767.5865011,
+    "ast_hash": "c98dbebb744eadc1acc4b9f58bfe0f42",
+    "semantic_hash": ""
+  },
+  "article/images/architecture.png": {
+    "mtime": 1797127734.36873,
+    "seen": 1797127767.5865018,
+    "ast_hash": "7077126f6bc14ad3e2a1a6ce0fe2d8d8",
+    "semantic_hash": ""
+  },
+  "article/images/cliff.png": {
+    "mtime": 1797127735.2911417,
+    "seen": 1797127767.586503,
+    "ast_hash": "c1fd5119a257949453198e0150fe1a6f",
+    "semantic_hash": ""
+  },
+  "article/images/cover.png": {
+    "mtime": 1797127733.87673,
+    "seen": 1797127767.586504,
+    "ast_hash": "7646d244e79e6b44b49bad098455a043",
+    "semantic_hash": ""
+  },
+  "article/images/inspector.png": {
+    "mtime": 1797127147.3347523,
+    "seen": 1797127767.586504,
+    "ast_hash": "75041bf905fc4b4fb86dd45a1ceee8b9",
+    "semantic_hash": ""
+  },
+  "article/images/load-form.png": {
+    "mtime": 1797127158.478588,
+    "seen": 1797127767.586505,
+    "ast_hash": "622cdeb6557f1c3903bf1f8e15b8d297",
+    "semantic_hash": ""
+  },
+  "article/images/load-results.png": {
+    "mtime": 1797127158.550858,
+    "seen": 1797127767.586505,
+    "ast_hash": "7eb6c0756cbcc6b39f31fa5e4d43b31f",
+    "semantic_hash": ""
+  },
+  "article/images/load-running.png": {
+    "mtime": 1797127158.5279303,
+    "seen": 1797127767.586506,
+    "ast_hash": "9e837b286882be2dc6833b2c621970e5",
+    "semantic_hash": ""
+  },
+  "article/images/plateau.png": {
+    "mtime": 1797127734.8205607,
+    "seen": 1797127767.586506,
+    "ast_hash": "f16822a7356cba439ba1f8bc5af66830",
+    "semantic_hash": ""
+  },
+  "article/images/queue.png": {
+    "mtime": 1797127735.9777243,
+    "seen": 1797127767.586507,
+    "ast_hash": "8413baa368b4c509237ac53e4d4ef15e",
     "semantic_hash": ""
   }
 }

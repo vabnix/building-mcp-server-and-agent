@@ -1,17 +1,17 @@
-# Graph Report - MyMCPServer  (2026-11-14)
+# Graph Report - MyMCPServer  (2026-12-12)
 
 ## Corpus Check
-- 40 files · ~12,321 words
+- 43 files · ~78,011 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: (none) 5, .example 4, .ico 1)
+- Unclassified: 12 file(s) not represented in the graph (top: (none) 6, .example 4, .ico 1)
 
 ## Summary
-- 420 nodes · 551 edges · 23 communities
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.85)
+- 481 nodes · 628 edges · 29 communities (27 shown, 2 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 29 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `448b6f3c`
+- Built from commit: `e4ebbcbf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,7 +27,7 @@
 - API TS Config
 - MCP TS Config
 - offline-test.ts
-- Next.js App Shell
+- load-test.ts
 - MCP Smoke Test
 - Claude Code MCP Registration
 - Seed Script
@@ -39,6 +39,12 @@
 - scripts
 - dependencies
 - devDependencies
+- src/agent.ts
+- Agent
+- My MCP Server Was Fast. Then I Gave It 50,000 Rows.
+- cli.ts
+- McpToolbox
+- AGENTS.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `McpToolbox` - 16 edges
@@ -46,10 +52,10 @@
 3. `Agent` - 12 edges
 4. `createServer()` - 12 edges
 5. `ProfileRepository` - 11 edges
-6. `ProfileApiClient` - 11 edges
-7. `ProfileManager()` - 10 edges
-8. `compilerOptions` - 9 edges
-9. `profileRoutes()` - 9 edges
+6. `scripts` - 11 edges
+7. `ProfileApiClient` - 11 edges
+8. `My MCP Server Was Fast. Then I Gave It 50,000 Rows.` - 11 edges
+9. `ProfileManager()` - 10 edges
 10. `compilerOptions` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -72,7 +78,7 @@
 - **Profile Stack Services (API, Web, MCP Server)** — readme_profile_api, readme_web_spa, mcp_server_readme_profile_mcp_server, readme_sqlite_database [EXTRACTED 1.00]
 - **Layered Validation (zod, JSON Schema, error mapping)** — mcp_server_readme_zod_validation, readme_json_schemas_single_source, readme_error_format, mcp_server_readme_tool_error_handling [INFERRED 0.75]
 
-## Communities (23 total, 0 thin omitted)
+## Communities (29 total, 2 thin omitted)
 
 ### Community 0 - "db/profiles.ts"
 Cohesion: 0.15
@@ -83,8 +89,8 @@ Cohesion: 0.06
 Nodes (36): Endpoints, profile-agent, Setup, Tests, apiClient (typed REST client), Claude Code Client, Claude Desktop Client, create_profile tool (+28 more)
 
 ### Community 2 - "Web Package & Lint"
-Cohesion: 0.06
-Nodes (31): eslint, eslint-config-next, react-dom, tailwindcss, @tailwindcss/turbopack, @types/react, @types/react-dom, eslintConfig (+23 more)
+Cohesion: 0.05
+Nodes (36): eslint, eslint-config-next, next, react-dom, tailwindcss, @tailwindcss/turbopack, @types/react, @types/react-dom (+28 more)
 
 ### Community 3 - "MCP API Client"
 Cohesion: 0.12
@@ -100,7 +106,7 @@ Nodes (29): react, Home(), ChatPanel(), decide(), handle(), onSubmit(), send(), 
 
 ### Community 6 - "MCP Package & Scripts"
 Cohesion: 0.06
-Nodes (33): bin, profile-mcp-server, dependencies, express, @modelcontextprotocol/sdk, zod, description, devDependencies (+25 more)
+Nodes (35): bin, profile-mcp-server, dependencies, express, @modelcontextprotocol/sdk, zod, description, devDependencies (+27 more)
 
 ### Community 7 - "Web TS Config"
 Cohesion: 0.11
@@ -115,16 +121,16 @@ Cohesion: 0.18
 Nodes (10): compilerOptions, esModuleInterop, module, moduleResolution, outDir, rootDir, skipLibCheck, strict (+2 more)
 
 ### Community 10 - "offline-test.ts"
-Cohesion: 0.05
-Nodes (31): agent, Block, conv, events, fakeClient, requests, script, tools (+23 more)
+Cohesion: 0.14
+Nodes (8): agent, Block, conv, events, fakeClient, requests, script, tools
 
-### Community 11 - "Next.js App Shell"
-Cohesion: 0.22
-Nodes (5): next, nextConfig, geistMono, geistSans, metadata
+### Community 11 - "load-test.ts"
+Cohesion: 0.06
+Nodes (35): apiGet(), assertPortFree(), call(), children, CITIES, connect(), cpuSeconds(), duration (+27 more)
 
 ### Community 12 - "MCP Smoke Test"
-Cohesion: 0.29
-Nodes (3): client, id, u
+Cohesion: 0.18
+Nodes (5): ToolOutcome, client, id, u, @anthropic-ai/sdk
 
 ### Community 13 - "Claude Code MCP Registration"
 Cohesion: 0.50
@@ -166,24 +172,41 @@ Nodes (5): dependencies, fastify, @fastify/cors, @fastify/swagger, @fastify/swag
 Cohesion: 0.50
 Nodes (4): devDependencies, tsx, @types/node, typescript
 
+### Community 23 - "src/agent.ts"
+Cohesion: 0.20
+Nodes (9): AgentEvent, Conversation, Emit, PendingApproval, config, Effort, agent, app (+1 more)
+
+### Community 24 - "Agent"
+Cohesion: 0.26
+Nodes (3): Agent, describeError(), echoableContent()
+
+### Community 25 - "My MCP Server Was Fast. Then I Gave It 50,000 Rows."
+Cohesion: 0.17
+Nodes (11): How I load tested Model Context Protocol tools on my laptop, and why my first guess about the bottleneck was wrong, My first guess was wrong, My MCP Server Was Fast. Then I Gave It 50,000 Rows., Round one: 1,000 profiles, Round two: 50,000 profiles, The easy way: there's a button for this, The error that looks like a success, The innocent bystander (+3 more)
+
+### Community 26 - "cli.ts"
+Cohesion: 0.27
+Nodes (8): agent, conv, dim(), emit(), red(), rl, tools, yellow()
+
 ## Knowledge Gaps
 - **39 isolated node(s):** `node`, `PROFILE_API_URL`, `@modelcontextprotocol/sdk`, `express`, `zod` (+34 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 255 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 296 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@anthropic-ai/sdk` connect `offline-test.ts` to `agent/package.json`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Why does `@anthropic-ai/sdk` connect `MCP Smoke Test` to `offline-test.ts`, `src/agent.ts`, `agent/package.json`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `createServer()` (e.g. with `.create()` and `.delete()`) actually correct?**
   _`createServer()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `node`, `PROFILE_API_URL`, `@modelcontextprotocol/sdk` to the rest of the system?**
   _39 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `MCP Architecture (Docs)` be split into smaller, more focused modules?**
   _Cohesion score 0.059379217273954114 - nodes in this community are weakly interconnected._
-- **Why does `fastify` connect `db/profiles.ts` to `app.ts`, `api/package.json`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+- **Why does `McpToolbox` connect `McpToolbox` to `offline-test.ts`, `MCP Smoke Test`, `src/agent.ts`, `Agent`, `cli.ts`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `Web Package & Lint` be split into smaller, more focused modules?**
-  _Cohesion score 0.0625 - nodes in this community are weakly interconnected._
-- **Should `MCP API Client` be split into smaller, more focused modules?**
-  _Cohesion score 0.11931818181818182 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04878048780487805 - nodes in this community are weakly interconnected._
+- **Why does `fastify` connect `db/profiles.ts` to `app.ts`, `api/package.json`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._

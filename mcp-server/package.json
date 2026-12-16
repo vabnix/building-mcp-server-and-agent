@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "inspector": "npx @modelcontextprotocol/inspector node dist/stdio.js",
     "smoke:stdio": "tsx scripts/smoke-test.ts stdio",
-    "smoke:http": "tsx scripts/smoke-test.ts http"
+    "smoke:http": "tsx scripts/smoke-test.ts http",
+    "load": "npm --prefix ../api run build && npm run build && tsx scripts/load-test.ts",
+    "load:ui": "npm run load -- --ui"
   },
   "license": "ISC",
   "type": "module",
